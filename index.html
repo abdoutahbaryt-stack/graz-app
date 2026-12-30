@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Graz Language Center</title>
+  <meta name="description" content="Schul-App des Graz Language Center in Dakhla">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Graz Center">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="root"><div class="boot"><img src="assets/logo-wide.jpg" alt="Graz Language Center"></div></div>
+  <noscript>Bitte JavaScript aktivieren. · Please enable JavaScript.</noscript>
+  <script>
+    // Falls die App nicht laden kann (keine Verbindung), nicht ewig nur das Logo zeigen
+    setTimeout(function () { var b = document.querySelector("#root > .boot"); if (b && !b.querySelector("button")) { b.insertAdjacentHTML("beforeend", '<p>لا يوجد اتصال بالإنترنت · Pas de connexion</p><button class="btn" onclick="location.reload()">إعادة المحاولة · Réessayer</button>'); } }, 20000);
+  </script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

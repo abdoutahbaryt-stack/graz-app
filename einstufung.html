@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>اختبار المستوى · Graz Language Center</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    body { background: var(--bg); }
+    .pt { max-width: 560px; margin: 0 auto; padding: 16px 16px 48px; display: grid; gap: 14px; }
+    .pt-head { text-align: center; display: grid; gap: 4px; justify-items: center; }
+    .pt-head img { width: 160px; border-radius: 10px; }
+    .pt-head h1 { margin: 6px 0 0; font-size: 22px; }
+    .pt-card { background: var(--surface); border-radius: 16px; padding: 18px; box-shadow: 0 1px 3px rgb(0 0 0 / .08); display: grid; gap: 12px; }
+    .pt label { display: grid; gap: 4px; font-weight: 600; }
+    .pt .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pt .seg button { padding: 12px; border-radius: 12px; border: 2px solid var(--soft); background: var(--surface); font: inherit; font-weight: 600; }
+    .pt .seg button.on { border-color: var(--navy); background: color-mix(in srgb, var(--navy) 8%, transparent); }
+    .pt-bar { height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+    .pt-bar i { display: block; height: 100%; background: var(--gold); transition: width .3s; }
+    .pt-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+    .pt-skill { display: inline-block; padding: 2px 10px; border-radius: 99px; background: var(--soft); font-size: 13px; font-weight: 600; }
+    .pt-q { font-size: 20px; margin: 0; line-height: 1.4; }
+    .pt-read { background: var(--soft); border-radius: 12px; padding: 12px 14px; line-height: 1.6; }
+    .pt-opts { display: grid; gap: 8px; }
+    .pt-opts button { text-align: start; padding: 14px; border-radius: 12px; border: 2px solid var(--soft); background: var(--surface); font: inherit; font-size: 16px; }
+    .pt-opts button.sel { border-color: var(--navy); background: color-mix(in srgb, var(--navy) 8%, transparent); font-weight: 600; }
+    .pt-play { display: flex; align-items: center; gap: 10px; justify-content: center; padding: 18px; border-radius: 14px; border: 0; background: var(--navy); color: #fff; font: inherit; font-size: 17px; font-weight: 700; }
+    .pt-play[disabled] { opacity: .45; }
+    .pt-big { font-size: 46px; font-weight: 800; color: var(--navy); text-align: center; line-height: 1.1; }
+    .pt-skills { display: grid; gap: 10px; }
+    .pt-skills .row { display: grid; grid-template-columns: 110px 1fr 44px; gap: 10px; align-items: center; }
+    .pt-skills .meter { height: 10px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+    .pt-skills .meter i { display: block; height: 100%; }
+    .pt textarea { min-height: 96px; }
+    .pt-note { font-size: 13px; color: var(--muted); text-align: center; }
+    .pt-demo { background: #fff4d6; color: #6b5200; text-align: center; font-size: 13px; padding: 6px; border-radius: 10px; }
+    .pt-qr { display: grid; justify-items: center; gap: 8px; text-align: center; }
+    .pt-qr svg { width: 220px; height: 220px; }
+    .pt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .pt-stats b { display: block; font-size: 24px; color: var(--navy); }
+    .pt-res { border: 1px solid var(--soft); border-radius: 14px; padding: 14px; display: grid; gap: 8px; }
+    .pt-res .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pt-lv { font-weight: 800; color: #fff; background: var(--navy); border-radius: 10px; padding: 4px 10px; }
+    .pt-write { background: var(--soft); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+    .pt-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .pt-sent { font-size: 14px; color: var(--muted, #667); }
+  </style>
+</head>
+<body>
+  <main class="pt" id="pt"></main>
+  <script src="js/vendor/qrcode.js"></script>
+  <script type="module">
+    import { PT, PT_LEVELS, PT_PASS, PT_TEACHERS, PT_WRITE } from "./js/placement-data.js";
+    import { CONFIG, DEMO } from "./js/config.js";
+
+    // ENTWURF: läuft nur im Browser, speichert nichts auf dem Server.
+    const P = new URLSearchParams(location.search);
+    const IS_DEMO = DEMO || P.get("demo") === "1";
+    const teacherKey = (P.get("t") || "fatima").toLowerCase();
+    const T = PT_TEACHERS[teacherKey] || PT_TEACHERS.fatima;
+    const LANG_AR = { en: "الإنجليزية", fr: "الفرنسية", de: "الألمانية" };
+    const SKILL = { g: ["✍️", "القواعد"], v: ["🔤", "المفردات"], r: ["📖", "القراءة"], l: ["🎧", "الاستماع"] };
+    const LEVEL_AR = { 0: "مبتدئ (0)", A1: "A1 · مبتدئ", A2: "A2 · أساسي", B1: "B1 · متوسط", B2: "B2 · فوق المتوسط", C1: "C1 · متقدم", C2: "C2 · متمكن" };
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const $ = (s) => document.querySelector(s);
+    const root = $("#pt");
+
+    const st = { step: "start", who: "adult", name: "", phone: "", li: 0, qi: 0, items: [], answers: [], sel: null, plays: 0, level: 0, write: "" };
+
+    function header(sub) {
+      return `${IS_DEMO ? `<div class="pt-demo">نسخة تجريبية · Démo – ما كيتسجل والو</div>` : ""}
+      <div class="pt-head"><img src="assets/logo-wide.jpg" alt="Graz Language Center"><h1>اختبار تحديد المستوى</h1><div class="muted">${sub}</div></div>`;
+    }
+
+    function loadLevel() {
+      const lv = PT_LEVELS[st.li];
+      st.items = PT[T.lang][lv].map((x) => ({ ...x, lv, opts: shuffle(x.o.map((o, i) => ({ o, ok: i === 0 }))) }));
+      st.qi = 0;
+    }
+
+    // Hören: ElevenLabs-Audio aus audio/einstufung/<sprache>-<niveau>-<nr>.mp3, sonst Handystimme
+    let player = null;
+    function speak(text, q) {
+      try { if (player) player.pause(); } catch (e) {}
+      const i = q ? PT[T.lang][q.lv].findIndex((x) => x.s === q.s) : -1;
+      const fallback = () => {
+        try {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = T.lang === "fr" ? "fr-FR" : T.lang === "de" ? "de-DE" : "en-GB"; u.rate = 0.92;
+          speechSynthesis.speak(u);
+        } catch (e) { /* kein Ton verfügbar */ }
+      };
+      if (i < 0) return fallback();
+      player = new Audio(`audio/einstufung/${T.lang}-${q.lv}-${i}.mp3`);
+      player.onerror = fallback;
+      player.play().catch(() => {});
+    }
+
+    function render() {
+      if (P.get("view") === "teacher") return renderTeacher();
+      if (!PT[T.lang]) { root.innerHTML = header(`${LANG_AR[T.lang]} مع ${esc(T.name)}`) + `<div class="pt-card"><p>اختبار ${LANG_AR[T.lang]} قريبا.</p></div>`; return; }
+      if (st.step === "start") {
+        root.innerHTML = header(`${LANG_AR[T.lang]} · مع الأستاذ(ة) ${esc(T.name)} · مجاني · 15–30 دقيقة`) + `
+        <form class="pt-card" id="f">
+          <p style="margin:0">جاوب على الأسئلة بلا ما تقلب فشي حاجة. الاختبار كيولي صعيب شوية بشوية وكيوقف بوحدو. فالأخير غادي يتاصل بيك الأستاذ(ة) ويقول ليك المجموعة المناسبة.</p>
+          <div class="seg"><button type="button" data-who="kid" class="${st.who === "kid" ? "on" : ""}">👦 طفل</button><button type="button" data-who="adult" class="${st.who === "adult" ? "on" : ""}">🧑 بالغ</button></div>
+          <label>الاسم<input id="n" required value="${esc(st.name)}"></label>
+          <label>${st.who === "kid" ? "هاتف الأب أو الأم (واتساب)" : "الهاتف (واتساب)"}<input id="p" type="tel" dir="ltr" required value="${esc(st.phone)}"></label>
+          <label class="row" style="display:flex;gap:8px;font-weight:400"><input type="checkbox" required> كنقبل أن المركز يحفظ هاد المعلومات باش يتاصل بيا.</label>
+          <button class="btn big" type="submit">بدا الاختبار</button>
+        </form>`;
+        root.querySelectorAll("[data-who]").forEach((b) => b.onclick = () => { st.name = $("#n").value; st.phone = $("#p").value; st.who = b.dataset.who; render(); });
+        $("#f").onsubmit = (e) => { e.preventDefault(); st.name = $("#n").value.trim(); st.phone = $("#p").value.trim(); st.step = "test"; st.li = 0; loadLevel(); render(); };
+        return;
+      }
+      if (st.step === "test") {
+        const q = st.items[st.qi]; const n = st.answers.length + 1; const pct = Math.round((st.li * 4 + st.qi) / (PT_LEVELS.length * 4) * 100);
+        root.innerHTML = `
+        <div class="pt-meta"><span>${LANG_AR[T.lang]} · ${esc(T.name)}</span><span dir="ltr">${n}</span></div>
+        <div class="pt-bar"><i style="width:${pct}%"></i></div>
+        <div class="pt-card" dir="ltr">
+          <div dir="rtl"><span class="pt-skill">${SKILL[q.k][0]} ${SKILL[q.k][1]}</span></div>
+          ${q.k === "l" ? `<button class="pt-play" id="play" ${st.plays >= 2 ? "disabled" : ""} dir="rtl">▶️ اسمع (${2 - st.plays} مرات باقيين)</button>` : ""}
+          ${q.r ? `<div class="pt-read">${esc(q.r)}</div>` : ""}
+          <h2 class="pt-q">${esc(q.q)}</h2>
+          <div class="pt-opts">${q.opts.map((x, i) => `<button data-i="${i}" class="${st.sel === i ? "sel" : ""}">${esc(x.o)}</button>`).join("")}</div>
+          <button class="btn big green-btn" id="next" ${st.sel == null ? "disabled" : ""} dir="rtl">التالي</button>
+        </div>
+        <p class="pt-note">ما عرفتيش؟ ماشي مشكل، اختار اللي كيبان ليك.</p>`;
+        root.querySelectorAll(".pt-opts button").forEach((b) => b.onclick = () => { st.sel = +b.dataset.i; render(); });
+        const pl = $("#play"); if (pl) pl.onclick = () => { st.plays++; speak(q.s, q); render(); };
+        $("#next").onclick = next;
+        return;
+      }
+      if (st.step === "write") {
+        root.innerHTML = `<div class="pt-card"><span class="pt-skill">✍️ الكتابة</span>
+          <h2 class="pt-q" dir="ltr">${esc(PT_WRITE[T.lang])}</h2>
+          <textarea id="w" dir="ltr" placeholder="...">${esc(st.write)}</textarea>
+          <button class="btn big green-btn" id="done">صيفط</button>
+          <button class="btn ghost" id="skip">ما نقدرش نكتب، كمل</button></div>`;
+        $("#done").onclick = () => { st.write = $("#w").value.trim(); st.step = "done"; render(); send(); };
+        $("#skip").onclick = () => { st.step = "done"; render(); send(); };
+        return;
+      }
+      // Ergebnis für die Person, die den Test gemacht hat
+      const lv = st.level;
+      root.innerHTML = header("شكرا!") + `
+      <div class="pt-card" style="text-align:center">
+        <div class="muted">المستوى ديالك تقريبا</div>
+        <div class="pt-big">${LEVEL_AR[lv]}</div>
+        ${skillsHtml(stats())}
+        <p>${esc(T.name)} غادي تتاصل بيك فواتساب قريب باش تقول ليك المجموعة المناسبة. 🙏</p>
+        <p class="pt-sent">${st.sent === "ok" ? "✓ النتيجة وصلات للمدرسة." : st.sent === "err" ? "⚠️ النتيجة ما وصلاتش. ورّي هاد الشاشة للريسبسيون." : "… كنصيفطو النتيجة للمدرسة"}</p>
+        ${IS_DEMO ? `<a class="btn" href="?t=${teacherKey}&view=teacher&demo=1">👀 (ديمو) شوف شنو كيوصل للأستاذ(ة)</a>` : ""}
+      </div>`;
+      try { sessionStorage.setItem("pt_last", JSON.stringify({ name: st.name, phone: st.phone, who: st.who, level: lv, skills: stats(), write: st.write })); } catch (e) {}
+    }
+
+    // Ergebnis an die Schule schicken: landet bei "Anfragen" mit Niveau und Fähigkeiten.
+    // Demo (demo.html / ?demo=1): nur im Browser, in den Demo-Daten.
+    async function send() {
+      if (st.sent) return; st.sent = "…";
+      const level = st.level ? st.level : "A0";
+      const p = { level, lang: T.lang, teacher: T.name, skills: stats(), write: st.write || null, who: st.who };
+      try {
+        if (IS_DEMO) {
+          const k = "glc-demo-v21"; const db = JSON.parse(localStorage.getItem(k) || "null");
+          if (db) { (db.leads ||= []).unshift({ id: "pt" + Date.now(), created_at: new Date().toISOString(), name: st.name, phone: st.phone, course_lang: { en: "English", fr: "Français", de: "Deutsch" }[T.lang], level, for_whom: st.who === "kid" ? "kid" : "adult", pref_time: null, message: "Einstufungstest bei " + T.name + ": " + level, source: "web", status: "new", trial_date: null, notes: null, placement: p }); localStorage.setItem(k, JSON.stringify(db)); }
+        } else {
+          const r = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/rpc/submit_placement`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: `Bearer ${CONFIG.SUPABASE_ANON_KEY}` },
+            body: JSON.stringify({ p_name: st.name, p_phone: st.phone, p_for: st.who, p_teacher: T.name, p_lang: T.lang, p_level: level, p_skills: stats(), p_write: st.write || null }),
+          });
+          if (!r.ok) throw new Error("send");
+        }
+        st.sent = "ok";
+      } catch (e) { st.sent = "err"; }
+      if (st.step === "done") render();
+    }
+
+    function next() {
+      const q = st.items[st.qi];
+      st.answers.push({ k: q.k, lv: q.lv, ok: q.opts[st.sel].ok });
+      st.sel = null; st.plays = 0; speechSynthesis?.cancel?.(); try { player && player.pause(); } catch (e) {}
+      if (st.qi < st.items.length - 1) { st.qi++; return render(); }
+      // Niveau fertig: mindestens 75 % richtig (6 von 8) = bestanden, weiter zum nächsten Niveau
+      const ok = st.answers.filter((a) => a.lv === q.lv && a.ok).length;
+      if (ok >= Math.ceil(st.items.length * PT_PASS)) { st.level = q.lv; if (st.li < PT_LEVELS.length - 1) { st.li++; loadLevel(); return render(); } }
+      st.step = "write"; render();
+    }
+
+    function stats() {
+      const s = {}; for (const k of Object.keys(SKILL)) { const a = st.answers.filter((x) => x.k === k); s[k] = a.length ? Math.round(a.filter((x) => x.ok).length / a.length * 100) : 0; }
+      return s;
+    }
+    function skillsHtml(s) {
+      return `<div class="pt-skills">${Object.entries(SKILL).map(([k, [e, n]]) => { const v = s[k] ?? 0; const c = v >= 75 ? "var(--green)" : v >= 50 ? "var(--gold)" : "var(--red)"; return `<div class="row"><span>${e} ${n}</span><span class="meter"><i style="width:${v}%;background:${c}"></i></span><b dir="ltr">${v}%</b></div>`; }).join("")}</div>`;
+    }
+    function suggest(lv, who) {
+      const g = T.lang === "fr" ? (who === "kid" ? "French Kids" : "French Adults") : (who === "kid" ? "English Kids" : "English Adults");
+      return `${T.name} - ${g}${lv === 0 || lv === "A1" ? " 1" : lv === "A2" ? " 2" : ""}`;
+    }
+    function weak(s) { const w = Object.entries(s).filter(([, v]) => v <= 50).map(([k]) => SKILL[k][1]); return w.length ? "خاصو يخدم على: " + w.join("، ") : "مستوى متوازن"; }
+
+    // Ansicht der Lehrkraft (ENTWURF mit Beispieldaten)
+    function renderTeacher() {
+      let last = null; try { last = JSON.parse(sessionStorage.getItem("pt_last") || "null"); } catch (e) {}
+      const sample = [
+        ...(last ? [{ ...last, when: "دابا" }] : []),
+        { name: "Yassine B. (مثال)", phone: "+212 6…", who: "kid", level: "A2", skills: { g: 50, v: 75, r: 100, l: 100 }, write: "I want learn english because I like football and travel.", when: "البارح" },
+        { name: "Salma K. (مثال)", phone: "+212 6…", who: "adult", level: "B1", skills: { g: 83, v: 67, r: 100, l: 33 }, write: "", when: "قبل 3 أيام" },
+      ];
+      const url = `${location.origin}${location.pathname}?t=${teacherKey}`;
+      let svg = ""; try { const qr = qrcode(0, "M"); qr.addData(url); qr.make(); svg = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); } catch (e) { svg = "QR"; }
+      const qrCard = `<div class="pt-card pt-qr">
+        <h2 style="margin:0">📱 الـ QR ديال ${esc(T.name)}</h2>
+        <div class="muted">اختبار ${LANG_AR[T.lang]} · عطيه للناس الجداد ولا طبعو</div>
+        ${svg}
+        <div class="pt-actions"><button class="btn" onclick="print()">🖨 طبع</button><a class="btn ghost" href="?t=${teacherKey}">جرب الاختبار</a></div>
+      </div>`;
+      // Echt: nur der QR-Code zum Drucken. Die Ergebnisse kommen in der App bei der Rezeption an (Anfragen / Neue Person).
+      if (!IS_DEMO) { root.innerHTML = qrCard + `<p class="muted" style="text-align:center">النتائج كتوصل للريسبسيون فالتطبيق (شخص جديد · نتائج اختبار جديدة).</p>`; return; }
+      root.innerHTML = `<div class="pt-demo">ديمو: هادشي كيبان للأستاذ(ة) فالتطبيق</div>` + qrCard + `
+      <div class="pt-card"><div class="pt-stats"><div><b>37</b><small>سكانيو</small></div><div><b>21</b><small>كملو الاختبار</small></div><div><b>6</b><small>تسجلو</small></div></div><p class="pt-note">(أرقام ديال المثال)</p></div>
+      <div class="pt-card"><h3 style="margin:0">النتائج الجديدة</h3>
+        ${sample.map((x) => `<div class="pt-res">
+          <div class="top"><div><b>${esc(x.name)}</b> · ${x.who === "kid" ? "👦 طفل" : "🧑 بالغ"}<div class="muted small">${esc(x.when)}</div></div><span class="pt-lv">${x.level === 0 ? "0" : esc(x.level)}</span></div>
+          ${skillsHtml(x.skills)}
+          <div>💡 ${weak(x.skills)}</div>
+          <div>👥 المجموعة المقترحة: <b>${esc(suggest(x.level, x.who))}</b></div>
+          ${x.write ? `<div class="pt-write" dir="ltr">✍️ ${esc(x.write)}</div>` : ""}
+          <div class="pt-actions"><button class="btn green-btn sm">WhatsApp</button><button class="btn ghost sm">سجلو فالمجموعة</button></div>
+        </div>`).join("")}
+      </div>`;
+    }
+
+    render();
+  </script>
+</body>
+</html>

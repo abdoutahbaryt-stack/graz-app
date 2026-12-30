@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Graz Language Center · Dakhla</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="تعلم الألمانية والإنجليزية والفرنسية في الداخلة · Cours d'allemand, d'anglais et de français à Dakhla">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Graz Language Center · Dakhla">
+  <meta property="og:description" content="تعلم اللغات معنا في الداخلة · Cours de langues à Dakhla">
+  <meta property="og:image" content="https://graz-language-center.netlify.app/assets/logo-wide.jpg">
+  <meta property="og:url" content="https://graz-language-center.netlify.app/kontakt.html">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    body { background: var(--bg, #f6f7fb); }
+    .kf { max-width: 560px; margin: 0 auto; padding: 18px 16px 40px; display: grid; gap: 14px; }
+    .kf-head { text-align: center; display: grid; gap: 6px; justify-items: center; }
+    .kf-head img { width: 180px; border-radius: 10px; }
+    .kf-head h1 { margin: 6px 0 0; font-size: 24px; }
+    .kf form { display: grid; gap: 12px; }
+    .kf .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 460px) { .kf .grid2 { grid-template-columns: 1fr; } }
+    .kf .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .kf .ok { text-align: center; display: grid; gap: 10px; justify-items: center; padding: 30px 16px; }
+    .kf .ok .ic { color: var(--green); }
+    .kf .langs { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+    .kf .contact { text-align: center; font-size: 13px; color: var(--muted); }
+    .kf .contact a { color: var(--navy); }
+  </style>
+</head>
+<body>
+  <main class="kf" id="kf"></main>
+  <script type="module">
+    import { CONFIG } from "./js/config.js";
+    import { icon, esc } from "./js/ui.js";
+    const IX = { de: 0, en: 1, fr: 2, ar: 3 };
+    const T = {
+      title: ["Kurs anfragen", "Ask about a course", "Se renseigner sur un cours", "اطلبوا معلومات عن الدروس"],
+      sub: ["Deutsch · English · Français – für Kinder und Erwachsene. Wir melden uns schnell per WhatsApp oder Telefon.", "German · English · French – for kids and adults. We'll get back to you quickly via WhatsApp or phone.", "Allemand · Anglais · Français – pour enfants et adultes. Nous vous recontactons vite par WhatsApp ou téléphone.", "الألمانية · الإنجليزية · الفرنسية – للأطفال والكبار. سنتواصل معكم بسرعة عبر واتساب أو الهاتف."],
+      name: ["Name", "Name", "Nom", "الاسم"],
+      phone: ["Telefon / WhatsApp", "Phone / WhatsApp", "Téléphone / WhatsApp", "الهاتف / واتساب"],
+      lang: ["Welche Sprache?", "Which language?", "Quelle langue ?", "أي لغة؟"],
+      for: ["Für wen?", "For whom?", "Pour qui ?", "لمن؟"],
+      kid: ["Kind", "Child", "Enfant", "طفل"], adult: ["Erwachsene:r", "Adult", "Adulte", "بالغ"],
+      level: ["Niveau", "Level", "Niveau", "المستوى"],
+      dunno: ["Weiß ich nicht", "Not sure", "Je ne sais pas", "لا أعرف"], beginner: ["Anfänger:in", "Beginner", "Débutant", "مبتدئ"],
+      time: ["Wann passt es?", "When suits you?", "Quand ça vous convient ?", "متى يناسبكم؟"],
+      morning: ["Vormittags", "Mornings", "Le matin", "صباحا"], afternoon: ["Nachmittags", "Afternoons", "L'après-midi", "بعد الظهر"], evening: ["Abends", "Evenings", "Le soir", "مساء"], weekend: ["Wochenende", "Weekend", "Week-end", "نهاية الأسبوع"],
+      msg: ["Nachricht (optional)", "Message (optional)", "Message (facultatif)", "رسالة (اختياري)"],
+      privacy: ["Ich bin einverstanden, dass das Graz Language Center meine Angaben speichert, um mich zu kontaktieren. Löschung jederzeit auf Anfrage.", "I agree that Graz Language Center stores my details to contact me. Deletion at any time on request.", "J'accepte que le Graz Language Center enregistre mes données pour me contacter. Suppression à tout moment sur demande.", "أوافق على أن يحتفظ مركز غراتس للغات ببياناتي للتواصل معي. يمكن حذفها في أي وقت عند الطلب."],
+      send: ["Anfrage senden", "Send inquiry", "Envoyer la demande", "إرسال الطلب"],
+      sending: ["Wird gesendet …", "Sending …", "Envoi …", "جار الإرسال …"],
+      thanks: ["Danke! Ihre Anfrage ist angekommen.", "Thank you! Your inquiry has arrived.", "Merci ! Votre demande est bien arrivée.", "شكرا! تم استلام طلبكم."],
+      thanks2: ["Wir melden uns so schnell wie möglich.", "We'll get back to you as soon as possible.", "Nous vous recontactons au plus vite.", "سنتواصل معكم في أقرب وقت."],
+      again: ["Weitere Anfrage", "Another inquiry", "Autre demande", "طلب آخر"],
+      err_input: ["Bitte Name und eine gültige Telefonnummer angeben.", "Please enter your name and a valid phone number.", "Merci d'indiquer votre nom et un numéro valide.", "المرجو إدخال الاسم ورقم هاتف صحيح."],
+      err_busy: ["Gerade sind sehr viele Anfragen eingegangen. Bitte später noch einmal oder rufen Sie uns an.", "Too many inquiries right now. Please try later or call us.", "Trop de demandes en ce moment. Réessayez plus tard ou appelez-nous.", "هناك طلبات كثيرة الآن. المرجو المحاولة لاحقا أو الاتصال بنا."],
+      err_net: ["Keine Verbindung. Bitte noch einmal versuchen.", "No connection. Please try again.", "Pas de connexion. Veuillez réessayer.", "لا يوجد اتصال. المرجو المحاولة من جديد."],
+      call: ["Oder direkt anrufen:", "Or call us directly:", "Ou appelez-nous :", "أو اتصلوا بنا مباشرة:"],
+    };
+    let L = (() => { try { const s = localStorage.getItem("glc-lang"); if (s in IX) return s; } catch (e) {} return "ar"; })();
+    const t = (k) => T[k][IX[L]] || T[k][0];
+    let sent = false;
+    function render() {
+      document.documentElement.lang = L; document.documentElement.dir = L === "ar" ? "rtl" : "ltr";
+      const root = document.getElementById("kf");
+      root.innerHTML = `
+        <div class="langs">${[["ar", "العربية"], ["fr", "Français"], ["en", "English"], ["de", "Deutsch"]].map(([k, l]) => `<button type="button" class="chip ${L === k ? "on" : ""}" data-lang="${k}">${l}</button>`).join("")}</div>
+        <div class="kf-head"><img src="assets/logo-wide.jpg" alt="Graz Language Center"><h1>${esc(t("title"))}</h1><p class="muted">${esc(t("sub"))}</p></div>
+        ${sent ? `<div class="card ok">${icon("check", 46)}<h2>${esc(t("thanks"))}</h2><p class="muted">${esc(t("thanks2"))}</p><button class="btn ghost" data-again>${esc(t("again"))}</button></div>` : `
+        <form class="card" id="f" novalidate>
+          <div class="grid2">
+            <label for="k-name">${esc(t("name"))}<input id="k-name" required maxlength="80" autocomplete="name"></label>
+            <label for="k-phone">${esc(t("phone"))}<input id="k-phone" type="tel" inputmode="tel" required maxlength="30" autocomplete="tel" dir="ltr"></label>
+            <label for="k-lang">${esc(t("lang"))}<select id="k-lang"><option value="">–</option><option>Deutsch</option><option>English</option><option>Français</option></select></label>
+            <label for="k-for">${esc(t("for"))}<select id="k-for"><option value="">–</option><option value="kid">${esc(t("kid"))}</option><option value="adult">${esc(t("adult"))}</option></select></label>
+            <label for="k-level">${esc(t("level"))}<select id="k-level"><option value="">${esc(t("dunno"))}</option><option value="A0">${esc(t("beginner"))}</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select></label>
+            <label for="k-time">${esc(t("time"))}<select id="k-time"><option value="">–</option>${["morning", "afternoon", "evening", "weekend"].map((k) => `<option value="${esc(t(k))}">${esc(t(k))}</option>`).join("")}</select></label>
+          </div>
+          <label for="k-msg">${esc(t("msg"))}<textarea id="k-msg" rows="3" maxlength="600"></textarea></label>
+          <div class="hp" aria-hidden="true"><label for="k-web">Website<input id="k-web" tabindex="-1" autocomplete="off"></label></div>
+          <label class="inline" for="k-ok"><input id="k-ok" type="checkbox" required> <span class="small">${esc(t("privacy"))}</span></label>
+          <p id="k-err" class="pill red" hidden></p>
+          <button class="btn big red" type="submit" id="k-send">${icon("send", 18)} ${esc(t("send"))}</button>
+        </form>`}
+        <p class="contact">${esc(t("call"))} ${CONFIG.CONTACT_PHONES.map((p) => `<a href="tel:${esc(p.replace(/\s/g, ""))}" dir="ltr">${esc(p)}</a>`).join(" · ")}<br><a href="./#privacy">الخصوصية · Confidentialité</a></p>`;
+    }
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-lang]"); if (b) { L = b.dataset.lang; try { localStorage.setItem("glc-lang", L); } catch (er) {} return render(); }
+      if (e.target.closest("[data-again]")) { sent = false; render(); }
+    });
+    document.addEventListener("submit", async (e) => {
+      e.preventDefault(); const v = (id) => document.getElementById(id).value.trim();
+      const err = document.getElementById("k-err"); const btn = document.getElementById("k-send");
+      const show = (k) => { err.textContent = t(k); err.hidden = false; };
+      err.hidden = true;
+      if (v("k-name").length < 2 || v("k-phone").replace(/\D/g, "").length < 8 || !document.getElementById("k-ok").checked) return show("err_input");
+      btn.disabled = true; btn.textContent = t("sending");
+      try {
+        const r = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/rpc/submit_inquiry`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: `Bearer ${CONFIG.SUPABASE_ANON_KEY}` },
+          body: JSON.stringify({ p_name: v("k-name"), p_phone: v("k-phone"), p_lang: v("k-lang") || null, p_level: v("k-level") || null, p_for: v("k-for") || null, p_time: v("k-time") || null, p_message: v("k-msg") || null, p_website: v("k-web") || null }),
+        });
+        if (!r.ok) { const b = await r.json().catch(() => ({})); btn.disabled = false; btn.textContent = t("send"); return show(/busy/.test(b.message || "") ? "err_busy" : "err_input"); }
+        sent = true; render();
+      } catch (er) { btn.disabled = false; btn.textContent = t("send"); show("err_net"); }
+    });
+    render();
+  </script>
+</body>
+</html>

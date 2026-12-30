@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR-Plakat · Graz Language Center</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="css/fonts.css">
+  <style>
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Readex Pro", "Tajawal", system-ui, sans-serif; color: #0e1626; background: #eef1f6; }
+    .bar { display: flex; gap: 8px; justify-content: center; padding: 12px; flex-wrap: wrap; }
+    .bar button { font: inherit; padding: 10px 16px; border-radius: 12px; border: 1px solid #c9d1df; background: #fff; cursor: pointer; }
+    .bar button.main { background: #0e2a5c; color: #fff; border-color: #0e2a5c; }
+    .sheet { width: 210mm; min-height: 297mm; margin: 0 auto 24px; background: #fff; padding: 18mm 16mm; display: grid; justify-items: center; align-content: start; gap: 8mm; text-align: center; position: relative; overflow: hidden; }
+    .sheet::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 9mm; background: linear-gradient(90deg, #0e2a5c 0 33%, #c8102e 33% 66%, #f2b600 66%); }
+    .logo { width: 70mm; margin-top: 6mm; }
+    h1 { margin: 0; font-size: 34pt; line-height: 1.15; }
+    .fr { direction: ltr; font-size: 19pt; color: #334; margin: -3mm 0 0; }
+    .langs { font-size: 14pt; color: #556; direction: ltr; }
+    #qr { width: 105mm; height: 105mm; padding: 5mm; border: 2.5mm solid #0e2a5c; border-radius: 8mm; display: grid; place-items: center; }
+    #qr svg, #qr img { width: 100%; height: 100%; }
+    .scan { font-size: 20pt; font-weight: 600; margin: 0; }
+    .scan small { display: block; direction: ltr; font-size: 14pt; font-weight: 400; color: #445; }
+    .url { direction: ltr; font-size: 11pt; color: #556; word-break: break-all; }
+    .phones { direction: ltr; font-size: 15pt; font-weight: 600; }
+    @media print { body { background: #fff; } .bar { display: none; } .sheet { margin: 0; } }
+  </style>
+</head>
+<body>
+  <div class="bar"><button class="main" onclick="print()">🖨️ طباعة / Drucken / Imprimer</button></div>
+  <div class="sheet">
+    <img class="logo" src="assets/logo-wide.jpg" alt="Graz Language Center">
+    <h1>تعلّم اللغات معنا!</h1>
+    <p class="fr">Apprenez les langues avec nous !</p>
+    <p class="langs">Deutsch · English · Français — للأطفال والكبار · Enfants & adultes</p>
+    <div id="qr" aria-label="QR"></div>
+    <p class="scan">امسح الرمز واطلب معلومات أو حصة تجريبية<small>Scannez le code – informations & cours d'essai</small></p>
+    <p class="url" id="url"></p>
+    <p class="phones" id="phones"></p>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script type="module">
+    import { CONFIG } from "./js/config.js";
+    const url = new URL("kontakt.html", location.href).href;
+    document.getElementById("url").textContent = url;
+    document.getElementById("phones").textContent = CONFIG.CONTACT_PHONES.join("  ·  ");
+    try {
+      const q = qrcode(0, "M"); q.addData(url); q.make();
+      document.getElementById("qr").innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+    } catch (e) { document.getElementById("qr").textContent = url; }
+  </script>
+</body>
+</html>
