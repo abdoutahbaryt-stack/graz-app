@@ -18,7 +18,7 @@ export const CONFIG = {
   LEGAL_ENTITY: "Graz language center SARL AU · RC 30331 (Dakhla) · ICE 003800103000036", // Quelle: öffentliches Firmenregister, immatrikuliert 03.09.2025
   LEGAL_RESPONSIBLE: "",
   // Öffentliche Adresse der App: daraus entstehen die QR-Links der Tüten (…/#k/CODE)
-  PUBLIC_URL: "https://abdoutahbaryt-stack.github.io/graz-app/",
+  PUBLIC_URL: "https://app.graz-center.com/",
   // Partner-Logos für die Story der Kampagne (Original-Dateien in app/assets/kampagne/ ablegen).
   // Fehlt eine Datei, wird sie einfach weggelassen. Das Graz-Logo kommt immer zuerst und etwas größer.
   CAMPAIGN_LOGOS: ["assets/kampagne/partner-1.png", "assets/kampagne/partner-2.png", "assets/kampagne/partner-3.png"],
