@@ -32,6 +32,33 @@ function money2(ctx) {
   return { inNow, owe, open: open.length, all: inNow + owe, pNow: Math.round(inNow - tNow - costs), pAll: Math.round(inNow + owe - tAll - costs), costs, tAll: Math.round(tAll) };
 }
 
+
+// Ein abgeschlossener Monat auf einen Blick: was kam rein (Zahlungen + Sonstiges), pro Lehrkraft, pro Woche, neu / aufgehört
+const shiftMonth = (m, n) => { const d = new Date(m + "-15T12:00:00"); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 7); };
+function pastMonth(ctx) {
+  const { S, t } = ctx; const d = S.data.pay, r = S.data.payReport; if (!d || !r) return "";
+  const cur = todayISO().slice(0, 7); const m = S.ui.apPast || shiftMonth(cur, -1);
+  const pays = r.payments.filter((p) => p.paid_on.slice(0, 7) === m); const extras = (r.extras || []).filter((x) => x.paid_on.slice(0, 7) === m);
+  const sum = (a) => a.reduce((x, y) => x + Number(y.amount), 0);
+  const kinds = {}; extras.forEach((x) => { const k = x.kind || "other"; (kinds[k] = kinds[k] || { n: 0, a: 0 }); kinds[k].n++; kinds[k].a += Number(x.amount); });
+  const teach = {}; pays.forEach((p) => { const c = d.courses.find((y) => y.id === p.course_id); const k = c?.teacher_name || c?.name || "–"; (teach[k] = teach[k] || { n: 0, a: 0 }); teach[k].n++; teach[k].a += Number(p.amount); });
+  const weeks = [0, 0, 0, 0, 0]; pays.forEach((p) => { weeks[Math.min(4, Math.floor((Number(p.paid_on.slice(8, 10)) - 1) / 7))] += Number(p.amount); });
+  const wl = ["1–7", "8–14", "15–21", "22–28", "29–31"]; const wmax = Math.max(1, ...weeks);
+  const nNew = d.students.filter((s) => (s.signing_date || "").slice(0, 7) === m).length;
+  const nStop = d.students.filter((s) => s.active === false && (s.stopped_at || "").slice(0, 7) === m).length;
+  const kl = (k) => { const x = t("ex_" + k); return x === "ex_" + k ? k : x; };
+  const total = sum(pays) + sum(extras);
+  return `<section class="ap-c" id="ap-past">
+    <div class="ap-row"><button class="ap-nav" data-act="apPastPrev" aria-label="‹">‹</button><b>📅 ${esc(monthName(m))}</b><button class="ap-nav" data-act="apPastNext" aria-label="›" ${m >= shiftMonth(cur, -1) ? "disabled" : ""}>›</button></div>
+    <div class="ap-big" dir="ltr">${money(total)} <small>DH</small></div>
+    <div class="ap-row"><span>${esc(t("ap_p_pays", { n: pays.length, s: new Set(pays.map((p) => p.student_id)).size }))}</span><b dir="ltr">${money(sum(pays))}</b></div>
+    ${Object.entries(kinds).map(([k, v]) => `<div class="ap-row"><span>${esc(kl(k))} (${v.n})</span><b dir="ltr">${money(v.a)}</b></div>`).join("")}
+    ${Object.keys(teach).length ? `<span class="ap-k">${esc(t("ap_p_teach"))}</span>${Object.entries(teach).sort((a, b) => b[1].a - a[1].a).map(([k, v]) => `<div class="ap-row"><span>${esc(k)} <small class="ap-sub">· ${v.n}</small></span><b dir="ltr">${money(v.a)}</b></div>`).join("")}` : ""}
+    ${pays.length ? `<span class="ap-k">${esc(t("ap_p_weeks"))}</span>${weeks.map((w, i) => `<div class="ap-row"><span dir="ltr" style="min-width:52px">${wl[i]}</span><span class="ap-bar" style="flex:1"><i style="width:${Math.round(w / wmax * 100)}%;background:#34c759"></i></span><b dir="ltr" style="min-width:64px;text-align:end">${money(w)}</b></div>`).join("")}` : `<span class="ap-sub">${esc(t("ap_p_none"))}</span>`}
+    <div class="ap-row ap-sub"><span>+${nNew} ${esc(t("ap_new"))}</span><span>−${nStop} ${esc(t("ap_stopped"))}</span></div>
+  </section>`;
+}
+
 const ring = (v, col, size = 110) => `<span class="ap-ring" style="--v:${Math.max(0, Math.min(100, v))};--c:${col};--s:${size}px"><span><b>${v}</b><small>/100</small></span></span>`;
 
 export function html(ctx) {
@@ -65,6 +92,8 @@ export function html(ctx) {
       ${st.risk.length ? `<span class="ap-k r">⚠️ ${esc(t("ap_risk"))}</span>${st.risk.map((x) => `<div class="ap-row"><span>${esc(x.name || "?")}</span><small class="ap-sub">${esc(x.why || "")}</small></div>`).join("")}` : ""}
       <a class="ap-link" href="#calls">${esc(t("ap_to_calls"))} ›</a></section>
 
+    ${pastMonth(ctx)}
+
     ${unpaidCard(ctx)}
   </div>`;
 }
@@ -80,6 +109,8 @@ function reasonsOf(ctx, r) {
 }
 
 export const actions = {
+  apPastPrev(ctx) { const c = todayISO().slice(0, 7); ctx.S.ui.apPast = shiftMonth(ctx.S.ui.apPast || shiftMonth(c, -1), -1); ctx.render(); },
+  apPastNext(ctx) { const c = todayISO().slice(0, 7); const n = shiftMonth(ctx.S.ui.apPast || shiftMonth(c, -1), 1); if (n < c) { ctx.S.ui.apPast = n; ctx.render(); } },
   apReveal(ctx) { ctx.S.ui.apReveal = !ctx.S.ui.apReveal; ctx.render(); },
   async apAnnounce(ctx) {
     const top = ctx.S.data.monthStats?.rank?.[0]; if (!top) return;
