@@ -1435,3 +1435,5 @@ input[type=checkbox].switch:checked::after { inset-inline-start: 21px; }
 .dt-res summary { display: flex; gap: 10px; align-items: center; cursor: pointer; list-style: none; }
 .dt-res summary::-webkit-details-marker { display: none; }
 .dt-res[open] summary { margin-bottom: 12px; }
+
+.ap-nav { border: 0; background: #f2f2f7; width: 36px; height: 36px; border-radius: 18px; font-size: 20px; line-height: 1; cursor: pointer; color: inherit; } .ap-nav:disabled { opacity: .3; cursor: default; }
